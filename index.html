@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Stockwise | Warehouse Management</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- LOGIN -->
+  <section class="login-page" id="login-page">
+    <div class="login-card">
+      <div class="brand-mark">S</div>
+      <h1>Stockwise</h1>
+      <p class="muted" data-i18n="warehouse_management">Warehouse Management System</p>
+
+      <div class="auth-tabs">
+        <button class="auth-tab active" type="button" data-auth-tab="signin" data-i18n="sign_in">Sign In</button>
+        <button class="auth-tab" type="button" data-auth-tab="signup" data-i18n="create_account">Create Account</button>
+      </div>
+
+      <form id="login-form">
+        <label for="login-username" data-i18n="email_phone_username">Email / Phone Number / Username</label>
+        <input id="login-username" autocomplete="username" required placeholder="Enter email or phone number" data-i18n-placeholder="enter_email_phone">
+
+        <label for="login-password" data-i18n="password">Password</label>
+        <input id="login-password" type="password" autocomplete="current-password" required placeholder="Enter password" data-i18n-placeholder="enter_password">
+
+        <div class="form-error" id="login-error" role="alert"></div>
+        <button class="btn primary full" id="auth-submit" type="submit" data-i18n="sign_in">Sign In</button>
+      </form>
+
+      <p class="auth-hint" id="auth-hint" data-i18n="auth_hint">Don't have an account? Choose Create Account to register.</p>
+      <p class="demo-note" data-i18n="demo_account">Demo: admin / admin123</p>
+    </div>
+  </section>
+
+  <!-- MAIN APP -->
+  <div class="app" id="app">
+
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <span class="brand-mark small">S</span>
+        <span>Stockwise</span>
+      </div>
+
+      <nav class="side-nav">
+        <button class="nav-link active" data-page="dashboard"><span>▦</span><span data-i18n="dashboard">Dashboard</span></button>
+        <button class="nav-link" data-page="inventory"><span>▤</span><span data-i18n="inventory">Inventory</span></button>
+        <button class="nav-link" data-page="suppliers"><span>♧</span><span data-i18n="suppliers">Suppliers</span></button>
+        <button class="nav-link" data-page="stock-in"><span>↓</span><span data-i18n="stock_in">Stock In</span></button>
+        <button class="nav-link" data-page="stock-out"><span>↑</span><span data-i18n="stock_out">Stock Out</span></button>
+        <button class="nav-link" data-page="expiration"><span>◷</span><span data-i18n="expiration">Expiration</span></button>
+        <button class="nav-link" data-page="transactions"><span>≡</span><span data-i18n="transactions">Transaction History</span></button>
+        <button class="nav-link" data-page="reports"><span>▥</span><span data-i18n="reports">Reports</span></button>
+        <button class="nav-link" data-page="settings"><span>⚙</span><span data-i18n="settings">Settings</span></button>
+      </nav>
+
+      <button class="logout-button" id="logout-button">↪ <span data-i18n="logout">Log Out</span></button>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow" data-i18n="warehouse_overview">WAREHOUSE OVERVIEW</p>
+          <h2 id="page-title">Dashboard</h2>
+        </div>
+
+        <div class="top-actions">
+          <button class="icon-button" id="theme-toggle" type="button" title="Toggle theme">☾</button>
+          <button class="language-button" id="language-button" type="button">ID / EN</button>
+          <div class="user-chip">
+            <span class="avatar" id="top-avatar">A</span>
+            <span id="top-username">Admin</span>
+          </div>
+        </div>
+      </header>
+
+      <!-- DASHBOARD -->
+      <section class="page-section active" id="page-dashboard">
+        <div class="welcome-row">
+          <div>
+            <h3 data-i18n="welcome">Welcome back!</h3>
+            <p class="muted" data-i18n="dashboard_subtitle">Here is your warehouse summary today.</p>
+          </div>
+          <span class="date-chip" id="today-label"></span>
+        </div>
+
+        <div class="stats-grid">
+          <article class="stat-card"><span data-i18n="total_products">Total Products</span><strong id="dashboard-total-products">0</strong></article>
+          <article class="stat-card"><span data-i18n="total_stock">Total Stock</span><strong id="dashboard-total-stock">0</strong></article>
+          <article class="stat-card warning"><span data-i18n="expiring_soon">Expiring Soon</span><strong id="dashboard-expiring-soon">0</strong></article>
+          <article class="stat-card danger"><span data-i18n="expired_items">Expired Items</span><strong id="dashboard-expired-items">0</strong></article>
+        </div>
+
+        <div class="two-column">
+          <article class="panel">
+            <div class="panel-heading">
+              <div>
+                <h3 data-i18n="expiring_soon">Expiring Soon</h3>
+                <p class="muted" data-i18n="product_code_name">Product code and product name</p>
+              </div>
+              <button class="text-button" data-goto="expiration" data-i18n="view_all">View all</button>
+            </div>
+            <div id="dashboard-expiring-list" class="compact-list"></div>
+          </article>
+
+          <article class="panel">
+            <div class="panel-heading">
+              <div>
+                <h3 data-i18n="expired_items">Expired Items</h3>
+                <p class="muted" data-i18n="product_code_name">Product code and product name</p>
+              </div>
+              <button class="text-button" data-goto="expiration" data-i18n="view_all">View all</button>
+            </div>
+            <div id="dashboard-expired-list" class="compact-list"></div>
+          </article>
+        </div>
+
+        <article class="panel">
+          <div class="panel-heading">
+            <div>
+              <h3 data-i18n="recent_activity">Recent Activity</h3>
+              <p class="muted" data-i18n="recent_activity_subtitle">Your latest stock movements.</p>
+            </div>
+            <button class="text-button" data-goto="transactions" data-i18n="view_all">View all</button>
+          </div>
+          <div id="dashboard-recent-activity" class="activity-list"></div>
+        </article>
+      </section>
+
+      <!-- INVENTORY -->
+      <section class="page-section" id="page-inventory">
+        <div class="section-toolbar">
+          <div>
+            <h3 data-i18n="product_inventory">Product Inventory</h3>
+            <p class="muted" data-i18n="inventory_subtitle">Manage all products in your warehouse.</p>
+          </div>
+          <button class="btn primary" id="open-product-modal">＋ <span data-i18n="add_product">Add Product</span></button>
+        </div>
+
+        <div class="panel">
+          <div class="filter-row">
+            <input id="inventory-search" placeholder="Search product code or name" data-i18n-placeholder="search_product">
+            <select id="inventory-category-filter">
+              <option value="" data-i18n="all_categories">All Categories</option>
+            </select>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th data-i18n="product_code">Product Code</th>
+                  <th data-i18n="product_name">Product Name</th>
+                  <th data-i18n="category">Category</th>
+                  <th data-i18n="unit">Unit</th>
+                  <th data-i18n="total_stock">Total Stock</th>
+                  <th data-i18n="action">Action</th>
+                </tr>
+              </thead>
+              <tbody id="inventory-table"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- SUPPLIERS -->
+      <section class="page-section" id="page-suppliers">
+        <div class="section-toolbar">
+          <div>
+            <h3 data-i18n="supplier_management">Supplier Management</h3>
+            <p class="muted" data-i18n="supplier_subtitle">Manage your supplier contacts.</p>
+          </div>
+          <button class="btn primary" id="open-supplier-modal">＋ <span data-i18n="add_supplier">Add Supplier</span></button>
+        </div>
+
+        <div class="panel">
+          <div class="filter-row">
+            <input id="supplier-search" placeholder="Search supplier" data-i18n-placeholder="search_supplier">
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th data-i18n="supplier_code">Supplier Code</th>
+                  <th data-i18n="supplier_name">Supplier Name</th>
+                  <th data-i18n="contact_person">Contact Person</th>
+                  <th data-i18n="phone">Phone</th>
+                  <th data-i18n="email">Email</th>
+                  <th data-i18n="address">Address</th>
+                  <th data-i18n="action">Action</th>
+                </tr>
+              </thead>
+              <tbody id="supplier-table"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- STOCK IN -->
+      <section class="page-section" id="page-stock-in">
+        <div class="form-panel panel">
+          <div class="panel-heading">
+            <div>
+              <h3 data-i18n="record_stock_in">Record Stock In</h3>
+              <p class="muted" data-i18n="stock_in_subtitle">Add incoming stock to inventory.</p>
+            </div>
+          </div>
+
+          <form id="stock-in-form" class="form-grid">
+            <div>
+              <label for="stock-in-product" data-i18n="product">Product</label>
+              <select id="stock-in-product" required></select>
+            </div>
+            <div>
+              <label for="stock-in-supplier" data-i18n="supplier">Supplier</label>
+              <select id="stock-in-supplier"><option value="" data-i18n="select_supplier_optional">Select supplier (optional)</option></select>
+            </div>
+            <div>
+              <label for="stock-in-quantity" data-i18n="quantity">Quantity</label>
+              <input id="stock-in-quantity" type="number" min="1" required>
+            </div>
+            <div>
+              <label for="stock-in-batch" data-i18n="batch_number">Batch Number</label>
+              <input id="stock-in-batch" placeholder="e.g. BATCH-001" data-i18n-placeholder="batch_placeholder">
+            </div>
+            <div>
+              <label for="stock-in-expiration" data-i18n="expiration_date">Expiration Date</label>
+              <input id="stock-in-expiration" type="date">
+            </div>
+            <div>
+              <label for="stock-in-date" data-i18n="received_date">Received Date</label>
+              <input id="stock-in-date" type="date" required>
+            </div>
+            <div>
+              <label for="stock-in-reference" data-i18n="reference">Reference</label>
+              <input id="stock-in-reference">
+            </div>
+            <div class="span-2">
+              <label for="stock-in-notes" data-i18n="notes">Notes</label>
+              <textarea id="stock-in-notes" rows="3"></textarea>
+            </div>
+            <div class="span-2">
+              <button class="btn primary" type="submit" data-i18n="record_stock_in">Record Stock In</button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- STOCK OUT -->
+      <section class="page-section" id="page-stock-out">
+        <div class="form-panel panel">
+          <div class="panel-heading">
+            <div>
+              <h3 data-i18n="record_stock_out">Record Stock Out</h3>
+              <p class="muted" data-i18n="stock_out_subtitle">Record outgoing stock from inventory.</p>
+            </div>
+          </div>
+
+          <form id="stock-out-form" class="form-grid">
+            <div>
+              <label for="stock-out-product" data-i18n="product">Product</label>
+              <select id="stock-out-product" required></select>
+            </div>
+            <div>
+              <label for="stock-out-quantity" data-i18n="quantity">Quantity</label>
+              <input id="stock-out-quantity" type="number" min="1" required>
+            </div>
+            <div>
+              <label for="stock-out-date" data-i18n="issue_date">Tanggal Keluar</label>
+              <input id="stock-out-date" type="date" required>
+            </div>
+            <div>
+              <label for="stock-out-method" data-i18n="method">Method</label>
+              <select id="stock-out-method" required>
+                <option value="FIFO">FIFO</option>
+                <option value="FEFO">FEFO</option>
+              </select>
+            </div>
+            <div>
+              <label for="stock-out-reference" data-i18n="reference">Reference</label>
+              <input id="stock-out-reference">
+            </div>
+            <div class="span-2">
+              <label for="stock-out-notes" data-i18n="notes">Notes</label>
+              <textarea id="stock-out-notes" rows="3"></textarea>
+            </div>
+            <div class="span-2">
+              <button class="btn primary" type="submit" data-i18n="record_stock_out">Record Stock Out</button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- EXPIRATION -->
+      <section class="page-section" id="page-expiration">
+        <div class="stats-grid small-stats">
+          <article class="stat-card warning"><span data-i18n="expiring_soon">Expiring Soon</span><strong id="expiration-expiring-count">0</strong></article>
+          <article class="stat-card danger"><span data-i18n="priority_7_days">Priority (≤ 7 days)</span><strong id="expiration-priority-count">0</strong></article>
+          <article class="stat-card"><span data-i18n="expired_items">Expired Items</span><strong id="expiration-expired-count">0</strong></article>
+        </div>
+
+        <div class="panel">
+          <div class="filter-row">
+            <input id="expiration-search" placeholder="Search product or batch" data-i18n-placeholder="search_product_batch">
+            <select id="expiration-status-filter">
+              <option value="all" data-i18n="all_status">All Status</option>
+              <option value="expiring" data-i18n="expiring_soon">Expiring Soon</option>
+              <option value="priority" data-i18n="priority">Priority</option>
+              <option value="expired" data-i18n="expired_items">Expired</option>
+            </select>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th data-i18n="product_code">Product Code</th>
+                  <th data-i18n="product_name">Product Name</th>
+                  <th data-i18n="batch_number">Batch Number</th>
+                  <th data-i18n="remaining_stock">Remaining Stock</th>
+                  <th data-i18n="expiration_date">Expiration Date</th>
+                  <th data-i18n="days_remaining">Days Remaining</th>
+                  <th data-i18n="status">Status</th>
+                </tr>
+              </thead>
+              <tbody id="expiration-table"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TRANSACTIONS -->
+      <section class="page-section" id="page-transactions">
+        <div class="panel">
+          <div class="filter-row">
+            <select id="transaction-filter">
+              <option value="all" data-i18n="all_transactions">All Transactions</option>
+              <option value="Stock In" data-i18n="stock_in">Stock In</option>
+              <option value="Stock Out" data-i18n="stock_out">Stock Out</option>
+            </select>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th data-i18n="date_time">Date &amp; Time</th>
+                  <th data-i18n="type">Type</th>
+                  <th data-i18n="product_code">Product Code</th>
+                  <th data-i18n="product_name">Product Name</th>
+                  <th data-i18n="quantity">Quantity</th>
+                  <th data-i18n="method">Method</th>
+                  <th data-i18n="reference">Reference</th>
+                  <th data-i18n="supplier">Supplier</th>
+                  <th data-i18n="batch">Batch</th>
+                  <th data-i18n="expiration_date">Expiration Date</th>
+                  <th data-i18n="notes">Notes</th>
+                </tr>
+              </thead>
+              <tbody id="transaction-table"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- REPORTS -->
+      <section class="page-section" id="page-reports">
+        <div class="panel">
+          <div class="panel-heading"><h3 data-i18n="inventory_report">Inventory Report</h3></div>
+          <div class="filter-row">
+            <div>
+              <label for="report-start-date" data-i18n="start_date">Start Date</label>
+              <input id="report-start-date" type="date">
+            </div>
+            <div>
+              <label for="report-end-date" data-i18n="end_date">End Date</label>
+              <input id="report-end-date" type="date">
+            </div>
+            <select id="report-type">
+              <option value="all" data-i18n="all_transactions">All Transactions</option>
+              <option value="Stock In" data-i18n="stock_in">Stock In</option>
+              <option value="Stock Out" data-i18n="stock_out">Stock Out</option>
+            </select>
+          </div>
+
+          <div class="stats-grid">
+            <article class="stat-card"><span data-i18n="total_stock_in">Total Stock In</span><strong id="report-total-stock-in">0</strong></article>
+            <article class="stat-card"><span data-i18n="total_stock_out">Total Stock Out</span><strong id="report-total-stock-out">0</strong></article>
+            <article class="stat-card"><span data-i18n="total_products">Total Products</span><strong id="report-total-products">0</strong></article>
+          </div>
+
+          <button class="btn primary" id="generate-report" data-i18n="generate_report">Generate Report</button>
+          <button type="button" id="export-report-excel">Export Excel</button>
+          <div class="table-wrap report-table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th data-i18n="product_code">Product Code</th>
+                  <th data-i18n="product_name">Product Name</th>
+                  <th data-i18n="category">Category</th>
+                  <th data-i18n="total_stock">Total Stock</th>
+                  <th data-i18n="unit">Unit</th>
+                </tr>
+              </thead>
+              <tbody id="report-table"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- SETTINGS -->
+      <section class="page-section" id="page-settings">
+        <div class="panel settings-panel">
+          <div class="panel-heading">
+            <div>
+              <h3 data-i18n="profile">Profile</h3>
+              <p class="muted" data-i18n="profile_subtitle">Your account information.</p>
+            </div>
+          </div>
+
+          <form id="profile-form" class="form-grid">
+            <div class="profile-picture-row">
+              <img id="profile-preview" alt="Profile picture" src="https://placehold.co/88x88?text=User">
+              <div>
+                <label for="profile-picture" data-i18n="profile_picture">Profile Picture</label>
+                <input id="profile-picture" type="file" accept="image/*">
+              </div>
+            </div>
+
+            <div>
+              <label for="profile-fullname" data-i18n="full_name">Full Name</label>
+              <input id="profile-fullname" required>
+            </div>
+            <div>
+              <label for="profile-username" data-i18n="username">Username</label>
+              <input id="profile-username" required>
+            </div>
+            <div>
+              <label for="profile-email" data-i18n="email">Email</label>
+              <input id="profile-email" type="email">
+            </div>
+            <div>
+              <label for="profile-phone" data-i18n="phone_number">Phone Number</label>
+              <input id="profile-phone" type="tel">
+            </div>
+            <div>
+              <label for="profile-new-password" data-i18n="change_password">Change Password</label>
+              <input id="profile-new-password" type="password" placeholder="Leave blank to keep current password" data-i18n-placeholder="password_keep_current">
+            </div>
+            <div class="span-2">
+              <button class="btn primary" type="submit" data-i18n="save_profile">Save Profile</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="panel settings-panel">
+          <div class="panel-heading"><h3 data-i18n="preferences">Preferences</h3></div>
+
+          <div class="settings-row">
+            <div>
+              <strong data-i18n="appearance">Appearance</strong>
+              <p class="muted" data-i18n="appearance_subtitle">Switch between light and dark mode.</p>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="dark-mode-toggle">
+              <span></span>
+            </label>
+          </div>
+
+          <div class="settings-row">
+            <div><strong data-i18n="default_stock_method">Default Stock Out Method</strong></div>
+            <select id="default-stock-method">
+              <option value="FIFO">FIFO</option>
+              <option value="FEFO">FEFO</option>
+            </select>
+          </div>
+
+          <div class="settings-row">
+            <div><strong data-i18n="expiration_threshold">Expiring Soon Threshold (days)</strong></div>
+            <input id="expiration-threshold" type="number" min="1" value="30">
+          </div>
+
+          <div class="settings-row">
+            <div><strong data-i18n="display_language">Display Language</strong></div>
+            <select id="display-language">
+              <option value="id">Bahasa Indonesia</option>
+              <option value="en">English</option>
+            </select>
+          </div>
+
+          <button class="btn primary" id="save-settings" data-i18n="save_settings">Save Settings</button>
+        </div>
+
+        <div class="panel">
+          <h3 data-i18n="notifications">Notifications</h3>
+          <p class="muted" data-i18n="notifications_subtitle">Receive expiration reminders while Stockwise is open.</p>
+          <button class="btn secondary" id="enable-notifications" type="button" data-i18n="enable_notifications">Enable Browser Notifications</button>
+          <p class="muted notification-state" id="notification-state"></p>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- PRODUCT MODAL -->
+  <div class="modal-backdrop" id="product-modal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="product-modal-title" data-i18n="add_product">Add Product</h3>
+        <button class="close-button" id="close-product-modal" type="button">×</button>
+      </div>
+      <form id="product-form" class="form-grid">
+        <div>
+          <label for="product-code" data-i18n="product_code">Product Code</label>
+          <input id="product-code" required>
+        </div>
+        <div>
+          <label for="product-name" data-i18n="product_name">Product Name</label>
+          <input id="product-name" required>
+        </div>
+        <div>
+          <label for="product-category" data-i18n="category">Category</label>
+          <input id="product-category" list="category-options" placeholder="e.g. Food, Electronic" data-i18n-placeholder="category_placeholder" required>
+          <datalist id="category-options"></datalist>
+        </div>
+        <div>
+          <label for="product-unit" data-i18n="unit">Unit</label>
+          <input id="product-unit" placeholder="pcs, box, kg" data-i18n-placeholder="unit_placeholder" required>
+        </div>
+        <div class="span-2 modal-actions">
+          <button class="btn secondary" type="button" id="cancel-product" data-i18n="cancel">Cancel</button>
+          <button class="btn primary" type="submit" data-i18n="save_product">Save Product</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- SUPPLIER MODAL -->
+  <div class="modal-backdrop" id="supplier-modal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="supplier-modal-title" data-i18n="add_supplier">Add Supplier</h3>
+        <button class="close-button" id="close-supplier-modal" type="button">×</button>
+      </div>
+      <form id="supplier-form" class="form-grid">
+        <div>
+          <label for="supplier-code" data-i18n="supplier_code">Supplier Code</label>
+          <input id="supplier-code" required>
+        </div>
+        <div>
+          <label for="supplier-name" data-i18n="supplier_name">Supplier Name</label>
+          <input id="supplier-name" required>
+        </div>
+        <div>
+          <label for="supplier-contact" data-i18n="contact_person">Contact Person</label>
+          <input id="supplier-contact">
+        </div>
+        <div>
+          <label for="supplier-phone" data-i18n="phone">Phone</label>
+          <input id="supplier-phone">
+        </div>
+        <div>
+          <label for="supplier-email" data-i18n="email_optional">Email (optional)</label>
+          <input id="supplier-email" type="email">
+        </div>
+        <div>
+          <label for="supplier-address" data-i18n="address">Address</label>
+          <input id="supplier-address">
+        </div>
+        <div class="span-2 modal-actions">
+          <button class="btn secondary" type="button" id="cancel-supplier" data-i18n="cancel">Cancel</button>
+          <button class="btn primary" type="submit" data-i18n="save_supplier">Save Supplier</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status"></div>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
+
