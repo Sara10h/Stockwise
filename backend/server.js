@@ -1,3 +1,4 @@
+
 const cors = require("cors");
 require("dotenv").config();
 
@@ -6,7 +7,6 @@ const crypto = require("crypto");
 const db = require("./db");
 
 const app = express();
-const PORT = Number(process.env.PORT || 3000);
 
 // =====================================================
 // MIDDLEWARE
@@ -629,10 +629,7 @@ app.use((error, req, res, next) => {
 });
 
 // =====================================================
-// START SERVER
+// VERCEL EXPORT
 // =====================================================
 
-app.listen(PORT, () => {
-  console.log(`Stockwise server berjalan di http://localhost:${PORT}`);
-  console.log("API siap digunakan.");
-});
+module.exports = app;
