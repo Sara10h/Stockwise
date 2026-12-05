@@ -114,7 +114,7 @@
      2. APPLICATION DATA
   ===================================================== */
 
-  const API_BASE_URL = "http://localhost:3000/api";
+  const API_BASE_URL = "https://stockwise-backend-theta.vercel.app/api";
   let products = [];
   let suppliers = [];
   let batches = [];
